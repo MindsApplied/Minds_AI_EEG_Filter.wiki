@@ -1,4 +1,3 @@
-# Real-time Documentation 
 *Not required for filter usage*
 
 ### 1) Installation
