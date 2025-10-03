@@ -1,6 +1,6 @@
 # SNR & Metrics Reference
 
-This page defines the signal-quality metrics used in the MindsApplied demo apps and clarifies **where you’ll see them**. Metrics are calculated **per rolling window** (real-time) or **per processed window/file** (offline). The each app also shows an **all-channel average trace** for context.
+This page defines the signal-quality metrics used in the MindsApplied demo apps and clarifies **where you’ll see them**. Metrics are calculated **per rolling window** (real-time) or **per processed window/file** (offline). Each app also shows an **all-channel average** trace for context.
 
 Used by:
 - [Real-time Minds AI Filter Demo](./Real%E2%80%90time-Minds-AI-Filter-Demo-Application)
@@ -33,36 +33,46 @@ We use a tiny \(\epsilon\) to avoid division by zero when residuals are near zer
 
 ---
 
-## Core SNR (dB)
+## SNR (dB)
 
-Power-based SNR compares kept signal power to removed noise power:
+**General definition (decibels):**
+
+$$
+\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\left(\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}\right).
+$$
+
+**Choices for \(P_{\mathrm{signal}}, P_{\mathrm{noise}}\) (selectable via `SNR_METHOD`):**
+
+**Power ratio** — mean-square power comparison  
 
 $$
 \mathrm{SNR}_{\mathrm{dB}}
-= 10 \log_{10}\left(\frac{\mathrm{var}[y]}{\mathrm{var}[r] + \epsilon}\right).
+= 10 \log_{10}\!\left(\frac{\mathrm{E}[\,s^{2}\,]}{\mathrm{E}[\,n^{2}\,] + \epsilon}\right),
+\qquad s \equiv y,\; n \equiv r.
 $$
 
-**Other equivalent forms used in the apps**
-
-**Power ratio**
-
-$$
-\mathrm{SNR}_{\mathrm{dB}}
-= 10 \log_{10}\left(\frac{E[s^{2}]}{E[n^{2}] + \epsilon}\right), \quad s \equiv y,\; n \equiv r.
-$$
-
-**Amplitude ratio (mean absolute)**
+**Amplitude ratio (mean absolute)** — absolute-amplitude comparison  
 
 $$
 \mathrm{SNR}_{\mathrm{dB}}
-= 20 \log_{10}\left(\frac{E[\,|s|\,]}{E[\,|n|\,] + \epsilon}\right).
+= 20 \log_{10}\!\left(\frac{\mathrm{E}[\,|s|\,]}{\mathrm{E}[\,|n|\,] + \epsilon}\right).
 $$
 
-**Variance ratio**
+**Variance ratio** — spread comparison (mean-removed)  
 
 $$
 \mathrm{SNR}_{\mathrm{dB}}
-= 10 \log_{10}\left(\frac{\mathrm{var}[s]}{\mathrm{var}[n] + \epsilon}\right).
+= 10 \log_{10}\!\left(\frac{\mathrm{var}[\,s\,]}{\mathrm{var}[\,n\,] + \epsilon}\right).
+$$
+
+> With zero-mean windows (or after constant detrend), \(\mathrm{var}[z] \approx \mathrm{E}[z^{2}]\), so **variance** and **power** ratios closely track each other.
+
+**Linearization and “signal power fraction” used in the console:**
+
+$$
+\mathrm{SNR}_{\mathrm{lin}} = 10^{\mathrm{SNR}_{\mathrm{dB}}/10},
+\qquad
+\text{Signal Fraction} = \frac{\mathrm{SNR}_{\mathrm{lin}}}{1 + \mathrm{SNR}_{\mathrm{lin}}}.
 $$
 
 **Quick read**
@@ -74,27 +84,35 @@ $$
 
 ## Reduction metrics
 
-How much the filter reduced variability or peaks relative to raw:
+How much the filter reduced variability or peaks relative to raw.
 
-**Variance reduction (\%)**
+### Artifact Suppression (peak drop)
+
+$$
+\Delta_{\text{peak}} = \max_{t}\,|x_{\text{raw}}(t)| - \max_{t}\,|x_{\text{filt}}(t)|,
+\qquad
+\%\Delta_{\text{peak}} = 100\,\frac{\Delta_{\text{peak}}}{\max_{t}\,|x_{\text{raw}}(t)|}.
+$$
+
+### Variance Smoothing
 
 $$
 \%\Delta \mathrm{var}
-= 100 \left( 1 - \frac{\mathrm{var}[y]}{\mathrm{var}[x] + \epsilon} \right).
+= 100 \left( 1 - \frac{\mathrm{var}[\,y\,]}{\mathrm{var}[\,x\,] + \epsilon} \right).
 $$
 
-**RMS reduction (\%)**
+### RMS reduction
 
 $$
 \%\Delta \mathrm{rms}
-= 100 \left( 1 - \frac{\mathrm{rms}[y]}{\mathrm{rms}[x] + \epsilon} \right).
+= 100 \left( 1 - \frac{\mathrm{rms}[\,y\,]}{\mathrm{rms}[\,x\,] + \epsilon} \right).
 $$
 
-**Peak reduction (\%)**
+### Peak-to-Peak reduction
 
 $$
 \%\Delta \mathrm{ptp}
-= 100 \left( 1 - \frac{\mathrm{ptp}[y]}{\mathrm{ptp}[x] + \epsilon} \right).
+= 100 \left( 1 - \frac{\mathrm{ptp}[\,y\,]}{\mathrm{ptp}[\,x\,] + \epsilon} \right).
 $$
 
 ---
@@ -103,7 +121,7 @@ $$
 
 Directly characterizing what was removed:
 - Residual RMS: \(\mathrm{rms}[r]\)  
-- Residual variance: \(\mathrm{var}[r]\)  
+- Residual variance: \(\mathrm{var}[r]\)
 
 ---
 
@@ -111,7 +129,23 @@ Directly characterizing what was removed:
 
 To verify reduced slow drifts without bias:
 
-- Mean/median shift: \(|\mu[y] - \mu[x]|\)
+- Mean shift: \(|\mu[y] - \mu[x]|\)  
+- Median shift: \(|\mathrm{med}[y] - \mathrm{med}[x]|\)
+
+---
+
+## Multi-channel vs single-channel
+
+For a window with \(C\) EEG channels and \(T\) samples, arrays are shape \((C \times T)\).
+
+- **Single-channel metrics** operate on one channel \(x \in \mathbb{R}^{T}\).
+- **All-channel average (EEG-only)** excludes AUX/EMG/ACC:
+  
+  $$
+  \bar{x}(t) = \frac{1}{|S|}\sum_{c \in S} x_{c}(t),
+  $$
+  
+  where \(S\) is the EEG index set (e.g., BrainFlow’s `BoardShim.get_eeg_channels(board_id)`).
 
 ---
 
@@ -126,8 +160,6 @@ To verify reduced slow drifts without bias:
 ### Offline Demo
 - **UI:** identical traces for the selected channel; controls for sampling rate, column range, channel index, SNR method, and view.
 - **Exports (via “Export Filtered + Metrics”):**
-  - **Filtered CSV** — original file shape preserved; chosen EEG columns replaced with filtered values.
-  - **Metrics JSON** — window/file-wide stats for the **selected channel**; example:
     ```json
     {
       "fs_hz": 256,
@@ -148,29 +180,106 @@ To verify reduced slow drifts without bias:
       "notes": "Residual = raw - filtered."
     }
     ```
+
 - **Console:** prints a short summary mirroring the JSON.
 
-> **Note:** Both apps currently report **time-domain** metrics; no spectral/band metrics are computed.
+---
+
+## Noise models (real-time app only)
+
+For synthetic tests we optionally inject simple noise terms to stress-test the filter. Let \(x(t)\) be the clean input and \(y(t)\) the observed (noisy) signal.
+
+**White noise (Gaussian):**
+
+$$
+y(t) = x(t) + \epsilon(t), \qquad \epsilon(t) \sim \mathcal{N}(0,\sigma^2)
+$$
+
+**Power-line sinusoid (50/60 Hz):**
+
+$$
+y(t) = x(t) + A \sin(2\pi f t + \phi), \qquad f \in \{50,\;60\}\ \mathrm{Hz}
+$$
+
+**Burst / spike segment** of length \(L\) samples, starting at random \(s\):
+
+$$
+y(t) = \begin{cases}
+x(t) + b(t), & s \le t < s+L \\
+x(t), & \text{otherwise}
+\end{cases}
+\qquad
+b(t) \sim \mathcal{N}(\mu,\tau^2)
+$$
+
+**Flatline segment** (sensor stall) of length \(L\) samples:
+
+$$
+y(t) = \begin{cases}
+0, & s \le t < s+L \\
+x(t), & \text{otherwise}
+\end{cases}
+$$
+
+> Synthetic bursts/flatlines are highlighted only when **injected**. Real artifacts are not auto-tagged.
+
+---
+
+## Console output
+
+A typical two-line console block per window is:
+
+    [Window: 12:34:56.001 → 12:34:57.001] [SNR: 9.19 dB | Signal ~8.3× stronger than noise | ≈89% signal power]  [Peak: 440.0→344.1 μV (↓95.9 μV, 22%) | Artifact Suppression]  [Variance ↓15.6% | Smoothing Effect]
+    [Baseline Shift: mean -3.1 μV | median -2.8 μV]  [SNR method: amplitude_ratio]
+
+**Field → definition & config**
+
+- **SNR (dB)** → see **SNR (dB)**. Linear value \(10^{\mathrm{SNR}_{\mathrm{dB}}/10}\); “signal power” fraction \(\mathrm{SNR}_{\mathrm{lin}}/(1+\mathrm{SNR}_{\mathrm{lin}})\).  
+  **Config:** `SNR_METHOD ∈ { "power_ratio","amplitude_ratio","variance_ratio" }`.
+- **Peak a→b (↓Δ, %)** → see **Artifact Suppression (peak drop)**. If \(\%\Delta_{\text{peak}} \ge \texttt{ARTIFACT\_SUPPRESSION\_THRESH}\), tag **Artifact Suppression** appears.
+- **Variance ↓%** → see **Variance Smoothing**. If \(\%\Delta \mathrm{var} \ge \texttt{VARIANCE\_SMOOTHING\_THRESH}\), tag **Smoothing Effect** appears.
+- **Baseline Shift (mean/median)** → see **Baseline & drift checks**. If \(|\Delta| \ge \texttt{DRIFT\_THRESH\_UV}\) for mean or median, tag **Drift Correction** appears.
+- **Window times** → start/end of the plotted/metrics window (UTC, millisecond precision).
+
+**How config changes affect the console**
+
+- Lower **\(\lambda\)** (`filterHyperparameter`) → typically larger peak and variance drops (more tags), possibly larger baseline shifts.
+- Raise **thresholds** → fewer tags; lower thresholds → more sensitive.
+- Change **`SNR_METHOD`** → dB and “signal power” readouts may differ across methods.
 
 ---
 
 ## Pseudocode
 
-Code for the equations.
+Code equivalent for provided equations.
 
 ```python
-import numpy as np
+    import numpy as np
 
-eps = 1e-12
-r = x - y  # residual
+    eps = 1e-12
+    r = x - y  # residual
 
-# Core SNR (power ratio)
-snr_db = 10*np.log10((np.var(y) + eps) / (np.var(r) + eps))
+    # SNR variants (choose one as your method)
+    snr_db_variance  = 10*np.log10((np.var(y) + eps) / (np.var(r) + eps))
+    snr_db_power     = 10*np.log10((np.mean(y**2) + eps) / (np.mean(r**2) + eps))
+    snr_db_amplitude = 20*np.log10((np.mean(np.abs(y)) + eps) / (np.mean(np.abs(r)) + eps))
 
-# Reduction metrics
-dvar_pct = 100 * (1 - (np.var(y) + eps) / (np.var(x) + eps))
-drms_pct = 100 * (1 - (np.sqrt(np.mean(y**2)) + eps) / (np.sqrt(np.mean(x**2)) + eps))
-dptp_pct = 100 * (1 - (np.ptp(y) + eps) / (np.ptp(x) + eps))
+    # Linearized SNR and signal fraction (based on your chosen snr_db)
+    snr_lin = 10 ** (snr_db_variance / 10.0)
+    signal_fraction = snr_lin / (1.0 + snr_lin)
 
-# Baseline shift
-mean_shift = float(abs(np.mean(y) - np.mean(x)))
+    # Reduction metrics
+    dvar_pct = 100 * (1 - (np.var(y) + eps) / (np.var(x) + eps))
+    drms_pct = 100 * (1 - (np.sqrt(np.mean(y**2)) + eps) / (np.sqrt(np.mean(x**2)) + eps))
+    dptp_pct = 100 * (1 - (np.ptp(y) + eps) / (np.ptp(x) + eps))
+
+    # Artifact suppression (peak drop)
+    peak_before = float(np.max(np.abs(x)))
+    peak_after  = float(np.max(np.abs(y)))
+    dpeak       = peak_before - peak_after
+    dpeak_pct   = 100 * dpeak / peak_before if peak_before > 0 else 0.0
+
+    # Baseline shift
+    mean_shift   = float(np.mean(y)   - np.mean(x))
+    median_shift = float(np.median(y) - np.median(x))
+```
