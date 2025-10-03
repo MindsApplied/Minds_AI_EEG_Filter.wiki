@@ -10,7 +10,7 @@
 
 ### 1) Installation
 ```bash
-pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main""
+pip install "mindsai-filter-python[online] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main"
 ```
 
 The real-time demo app script visualizes live noise and artifact removal by your Minds AI Filter for a single channel, and all channels on average. It can connect to any headset via Brainflow and runs live synthetic data by default. It can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI.
