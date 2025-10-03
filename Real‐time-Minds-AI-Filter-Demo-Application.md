@@ -1,3 +1,9 @@
+<p align="center"><strong>Online Python Demo App UI<strong></p>
+
+<p align="center">
+  <img src="https://github.com/MindsApplied/Minds_AI_EEG_Filter/blob/main/images/MAI_Online_Demo_UI.png" width="700" alt="Online Demo UI">
+</p>
+
 *Not required for filter usage*
 
 ### 1) Installation
@@ -5,7 +11,9 @@
 pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main""
 ```
 
-The real-time app script can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI. It visualizes noise and artifact removal by your Minds AI Filter for a single channel and all channels on average, in real-time. It also provides various SNR metrics, explained more below. It can connect to any headset via Brainflow, and displays live synthetic data by default. 
+The real-time demo app script visualizes live noise and artifact removal by your Minds AI Filter for a single channel, and all channels on average. It can connect to any headset via Brainflow and runs live synthetic data by default. It can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI.
+
+The app also provides signal quality metrics and injectable noise. Mathematical notation for console flags, noise injection, SNR, and other metrics can be found in [Signal Metrics and Mathematics Wiki](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics). 
 
 **Offline Upload** [Demo App documentation can be found here](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Offline-Minds-AI-Filter-Demo-Application).
 
@@ -35,7 +43,6 @@ VARIANCE_SMOOTHING_THRESH   = 5.0   # % variance drop
 # Console Signal to Noise ratio variants 
 SNR_METHOD = "power_ratio"  # also: "amplitude_ratio" | "variance_ratio"
 ```
-Mathematical notation for console flags, noise injection, SNR, and other metrics can be found in [Signal Metrics and Mathematics Wiki](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics).
 
 ### 2.1 Sampling Rate & Board Selection (BrainFlow vs manual)
 ```python
