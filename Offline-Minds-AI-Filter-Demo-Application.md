@@ -19,7 +19,7 @@ The **Offline** demo loads a CSV, applies the **Minds AI Filter** to the EEG col
 - **Filtered CSV** (same shape; selected EEG columns replaced with filtered values)
 - **Metrics JSON** (SNR + reduction metrics for the selected channel)
 
-For mathematical notation for console flags, SNR, and other metrics, see: [Signal Metrics and Mathematics](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics)**
+For mathematical notation for console flags, SNR, and other metrics, see: **[Signal Metrics and Mathematics](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics)**
 
 For real-time demo app, see:
 **[Real-time Minds AI Filter Demo Application](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Real%E2%80%90time-Minds-AI-Filter-Demo-Application)**
