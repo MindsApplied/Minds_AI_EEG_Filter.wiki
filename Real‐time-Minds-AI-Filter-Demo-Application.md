@@ -1,8 +1,14 @@
-## 2) Demo App Documentation (Not required for filter usage)
+# Demo App Documentation 
+*Not required for filter usage*
 
-The app script used in the above live demo can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI. It visualizes noise and artifact removal by your Minds AI Filter for a single channel and all channels on average, in real-time. It also provides various SNR metrics, explained more below. It can connect to any headset via Brainflow, using synthetic data by default, and allows you to upload a file.
+### 1) Installation
+```bash
+pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main""
+```
 
-### 2.1 Optional Configurations
+The real-time app script can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI. It visualizes noise and artifact removal by your Minds AI Filter for a single channel and all channels on average, in real-time. It also provides various SNR metrics, explained more below. It can connect to any headset via Brainflow, using synthetic data by default, and allows you to upload a file.
+
+### 2) Optional Configurations
 ```python
 # Filter strength (regularization). Lower = stronger denoising (risk over‑smooth).
 filterHyperparameter = 1e-25   # aka λ (lambda)
@@ -29,7 +35,7 @@ VARIANCE_SMOOTHING_THRESH   = 5.0   # % variance drop
 SNR_METHOD = "power_ratio"  # also: "amplitude_ratio" | "variance_ratio"
 ```
 
-### 2.2 Sampling Rate & Board Selection (BrainFlow vs manual)
+### 2.1 Sampling Rate & Board Selection (BrainFlow vs manual)
 ```python
 from brainflow.board_shim import BoardShim, BrainFlowInputParams, BoardIds
 
@@ -54,7 +60,7 @@ if USE_BRAINFLOW:
 window_size = fs * window_seconds
 ```
 > **Detrending (constant)** removes per‑channel DC offsets (in volts) before filtering so MindsAI isn’t fighting baseline bias.
-### 2.3 EEG‑Only Averaging
+### 2.2 EEG‑Only Averaging
 ```python
 # raw_plot_uv, filtered_plot_uv: shape = (channels, timepoints) in microvolts
 eeg_ch = BoardShim.get_eeg_channels(board_id)  # BrainFlow’s EEG subset (indices into the board’s channel list)
