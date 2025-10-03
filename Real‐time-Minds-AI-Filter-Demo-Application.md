@@ -1,4 +1,4 @@
-# Demo App Documentation 
+# Real-time Documentation 
 *Not required for filter usage*
 
 ### 1) Installation
@@ -6,7 +6,9 @@
 pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main""
 ```
 
-The real-time app script can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI. It visualizes noise and artifact removal by your Minds AI Filter for a single channel and all channels on average, in real-time. It also provides various SNR metrics, explained more below. It can connect to any headset via Brainflow, using synthetic data by default, and allows you to upload a file.
+The real-time app script can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI. It visualizes noise and artifact removal by your Minds AI Filter for a single channel and all channels on average, in real-time. It also provides various SNR metrics, explained more below. It can connect to any headset via Brainflow, and displays live synthetic data by default. 
+
+**Offline Upload** [Demo App documentation can be found here](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Offline-Minds-AI-Filter-Demo-Application).
 
 ### 2) Optional Configurations
 ```python
@@ -19,7 +21,7 @@ channel_idx = 4
 # Rolling window length (seconds) used for metrics/plots.
 window_seconds = 1
 
-# Synthetic-noise toggles (FOR TESTING ONLY — set False for real boards)
+# Synthetic-noise toggles (Set False for real headsets unless testing)
 ENABLE_NOISE_HIGHLIGHT = True
 INJECT_BURST  = False
 INJECT_FLAT   = False
@@ -34,6 +36,7 @@ VARIANCE_SMOOTHING_THRESH   = 5.0   # % variance drop
 # Console Signal to Noise ratio variants 
 SNR_METHOD = "power_ratio"  # also: "amplitude_ratio" | "variance_ratio"
 ```
+Mathematical notation for console flags, noise injection, SNR, and other metrics can be found in [Signal Metrics and Mathematics Wiki](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics).
 
 ### 2.1 Sampling Rate & Board Selection (BrainFlow vs manual)
 ```python
@@ -60,121 +63,8 @@ if USE_BRAINFLOW:
 window_size = fs * window_seconds
 ```
 > **Detrending (constant)** removes per‑channel DC offsets (in volts) before filtering so MindsAI isn’t fighting baseline bias.
-### 2.2 EEG‑Only Averaging
-```python
-# raw_plot_uv, filtered_plot_uv: shape = (channels, timepoints) in microvolts
-eeg_ch = BoardShim.get_eeg_channels(board_id)  # BrainFlow’s EEG subset (indices into the board’s channel list)
 
-# Average across EEG electrodes only
-avg_raw  = raw_plot_uv[eeg_ch, :].mean(axis=0)
-avg_filt = filtered_plot_uv[eeg_ch, :].mean(axis=0)
-```
-> **Small Filtered Average (green):** MAI removes cross-channel-incoherent artifacts; when you average across electrodes, incoherent energy no longer inflates the mean, so the trace appears visually “sparser.”
-
----
-
-## 3) Noise Models Used in the Demo (for synthetic tests)
-
-We optionally inject simple, interpretable noise terms to stress‑test the filter. Let \(x(t)\) be the clean input and \(y(t)\) the observed (noisy) signal.
-
-**White noise (Gaussian):**
-```math
-y(t) = x(t) + \epsilon(t), \qquad \epsilon(t) \sim \mathcal{N}(0,\sigma^2)
-```
-
-**Power‑line sinusoid (50/60 Hz):**
-```math
-y(t) = x(t) + A \sin(2\pi f t + \phi), \qquad f \in \{50,\;60\}\ \mathrm{Hz}
-```
-
-**Burst / spike segment** of length \(L\) samples, starting at random \(s\):
-```math
-y(t) = \begin{cases}
-x(t) + b(t), & s \le t < s+L \\
-x(t), & \text{otherwise}
-\end{cases}
-\qquad
-b(t) \sim \mathcal{N}(\mu,\tau^2)
-```
-
-**Flatline segment** (sensor stall) of length \(L\) samples:
-```math
-y(t) = \begin{cases}
-0, & s \le t < s+L \\
-x(t), & \text{otherwise}
-\end{cases}
-```
-> In the live demo, synthetic bursts/flatlines are highlighted only when **injected**. Real artifacts are not auto‑tagged.
-
----
-
-## 4) Mathematical Background
-
-> Notation: \( s \) = filtered signal, \( n = \text{raw} - \text{filtered} \) (removed noise).  
-
-### 4.1 Signal‑to‑Noise Ratio (SNR)
-
-General definition (decibels):
-```math
-\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\Big( \frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}} \Big)
-```
-
-Choices for \( P_{\mathrm{signal}}, P_{\mathrm{noise}} \):
-
-**Power ratio** - Reflects how much mean-square power 'energy' is in the signal vs noise. High amp artifacts will make the SNR worse.
-```math
-\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\Big( \frac{\mathbb{E}[\,s^2\,]}{\mathbb{E}[\,n^2\,]} \Big)
-```
-
-**Amplitude ratio** - Contrasts absolute amplitude of the signal and noise. Less spike sensitive than power but more affected by baseline magnitude.
-```math
-\mathrm{SNR}_{\mathrm{dB}} = 20 \log_{10}\!\Big( \frac{\mathbb{E}[\,|s|\,]}{\mathbb{E}[\,|n|\,]} \Big)
-```
-
-**Variance ratio** - Compares the spread of the filtered signal to the residual noise (how much it wiggles around its average). Ignores DC powerline offset but sensitive to big spikes.
-```math
-\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\Big( \frac{\mathrm{Var}(s)}{\mathrm{Var}(n)} \Big)
-```
-
-Linearization and “signal power fraction” used in the console:
-```math
-\mathrm{SNR}_{\mathrm{lin}} = 10^{\mathrm{SNR}_{\mathrm{dB}}/10}
-\qquad
-\text{Signal Fraction} = \frac{\mathrm{SNR}_{\mathrm{lin}}}{1 + \mathrm{SNR}_{\mathrm{lin}}}
-```
-
-### 4.2 Artifact Suppression (peak drop)
-```math
-\Delta_{\text{peak}} = \max_t |x_{\text{raw}}(t)| - \max_t |x_{\text{filt}}(t)|,
-\qquad
-\%\Delta_{\text{peak}} = 100 \frac{\Delta_{\text{peak}}}{\max_t |x_{\text{raw}}(t)|}
-```
-
-### 4.3 Baseline Drift (mean/median)
-```math
-\Delta_{\mu} = \mu_{\text{filt}} - \mu_{\text{raw}},
-\qquad
-\Delta_{\mathrm{med}} = \mathrm{med}_{\text{filt}} - \mathrm{med}_{\text{raw}}
-```
-
-### 4.4 Variance Smoothing
-```math
-\%\Delta\sigma^2 = 100 \frac{\sigma^2_{\text{raw}} - \sigma^2_{\text{filt}}}{\sigma^2_{\text{raw}}}
-```
-
-### 4.5 Multi‑Channel vs Single‑Channel
-For a window with \( C \) EEG channels and \( T \) time samples, arrays are shape \( (C \times T) \).
-
-* **Single‑channel** metrics operate on one channel \( x \in \mathbb{R}^T \).
-* **Average across EEG channels** (exclude AUX/EMG/ACC):
-```math
-\bar{x}(t) = \frac{1}{|S|}\sum_{c\in S} x_c(t), \qquad t = 1,\dots,T
-```
-where \( S \) is the EEG‑only index set (e.g., BrainFlow `BoardShim.get_eeg_channels(board_id)`).
-
----
-
-## 5) Console Output: What Each Field Means
+## 3) Console Output: 
 
 A typical two‑line console block per window is:
 
