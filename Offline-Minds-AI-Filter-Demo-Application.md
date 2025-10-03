@@ -59,16 +59,7 @@ For real-time demo app, see:
 
 ---
 
-### 4) Typical Workflow
-
-1. **Open CSV** → verify sampling rate and column range.  
-2. Pick **Channel index**, **SNR method**, and **View mode**.  
-3. Click **Filter** → inspect preview traces.  
-4. Click **Export Filtered + Metrics** to save outputs.
-
----
-
-### 5) Outputs
+### 4) Outputs
 
 **Filtered CSV** — same shape as input; the selected EEG columns are replaced by MAI filtered values in the uploaded file.  
 **Metrics JSON** — includes SNR (by chosen method) and reduction metrics for the selected channel (via “Export Filtered + Metrics”):
