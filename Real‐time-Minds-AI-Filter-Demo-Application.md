@@ -6,6 +6,8 @@
 
 *Not required for filter usage*
 
+---
+
 ### 1) Installation
 ```bash
 pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main""
@@ -13,9 +15,11 @@ pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsAppli
 
 The real-time demo app script visualizes live noise and artifact removal by your Minds AI Filter for a single channel, and all channels on average. It can connect to any headset via Brainflow and runs live synthetic data by default. It can be found in the examples folder as `Minds_AI_Filter_Real-time_Signal_Analysis.py`. After installing this package and its dependencies, the script can be called via Python in a CLI.
 
-The app also provides signal quality metrics and injectable noise. Mathematical notation for console flags, noise injection, SNR, and other metrics can be found in [Signal Metrics and Mathematics Wiki](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics). 
+The app also provides signal quality metrics and injectable noise. Mathematical notation for console flags, noise injection, SNR, and other metrics can be found in **[Signal Metrics and Mathematics Wiki](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics)**. 
 
-**Offline Upload** [Demo App documentation can be found here](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Offline-Minds-AI-Filter-Demo-Application).
+**Offline Upload** **[Demo App documentation can be found here](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Offline-Minds-AI-Filter-Demo-Application)**.
+
+---
 
 ### 2) Optional Configurations
 ```python
@@ -70,7 +74,9 @@ window_size = fs * window_seconds
 ```
 > **Detrending (constant)** removes per‑channel DC offsets (in volts) before filtering so MindsAI isn’t fighting baseline bias.
 
-## 3) Console Output: 
+---
+
+### 3) Console Output: 
 
 A typical two‑line console block per window is:
 
