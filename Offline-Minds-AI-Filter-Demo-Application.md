@@ -1,5 +1,3 @@
-# Offline Minds AI Filter Demo Application
-
 <p align="center"><strong>Offline Python Demo App UI</strong></p>
 
 <p align="center">
