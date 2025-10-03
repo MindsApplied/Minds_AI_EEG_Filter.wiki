@@ -65,6 +65,7 @@ For real-time demo app, see:
 **Metrics JSON** — includes SNR (by chosen method) and reduction metrics for the selected channel (via “Export Filtered + Metrics”):
 
 ```json
+{
     {
       "fs_hz": 256,
       "channels": 8,
@@ -82,5 +83,5 @@ For real-time demo app, see:
       },
       "thresholds": { "artifact_suppression_pct": 20, "drift_uv": 5, "smoothing_pct": 5 },
       "notes": "Residual = raw - filtered."
-    }
+}
 ```
