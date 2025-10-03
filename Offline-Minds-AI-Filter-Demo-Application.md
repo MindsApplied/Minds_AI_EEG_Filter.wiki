@@ -17,6 +17,7 @@ The **Offline** demo loads a CSV, applies the **Minds AI Filter** to the EEG col
 - **Filtered CSV** (same shape; selected EEG columns replaced with filtered values)
 - **Metrics JSON** (SNR + reduction metrics for the selected channel)
 
+Default example input and output data with artifacts, from the Neurosity Crown, can be found in the file ```examples/data/eeg.csv```
 For mathematical notation for console flags, SNR, and other metrics, see: **[Signal Metrics and Mathematics](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics)**
 
 For real-time demo app, see:
