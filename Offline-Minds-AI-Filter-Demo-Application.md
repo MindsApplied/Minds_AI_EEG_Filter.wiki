@@ -10,7 +10,7 @@
 
 ### 1) Installation
 ```bash
-pip install "mindsai-filter-python[examples] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main"
+pip install "mindsai-filter-python[offline] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main"
 ```
 
 The **Offline** demo loads a CSV, applies the **Minds AI Filter** to the EEG columns you pick, previews **Raw / Filtered / Residual** for a **selected channel**, and exports:
