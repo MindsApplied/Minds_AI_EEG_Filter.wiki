@@ -17,7 +17,7 @@ The **Offline** demo loads a CSV, applies the **Minds AI Filter** to the EEG col
 - **Filtered CSV** (same shape; selected EEG columns replaced with filtered values)
 - **Metrics JSON** (SNR + reduction metrics for the selected channel)
 
-Default example input and output data with artifacts, from the Neurosity Crown, can be found in the file ```examples/data/eeg.csv```. After installing this package and its dependencies, the script can be called via Python in a CLI.
+Requires Default example input and output data with artifacts, from the Neurosity Crown, can be found in the file ```examples/data/eeg.csv```. After installing this package and its dependencies, the script can be called via Python in a CLI.
 
 For mathematical notation for console flags, SNR, and other metrics, see: **[Signal Metrics and Mathematics](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics)**
 
@@ -37,6 +37,11 @@ For real-time demo app, see:
 - **View mode** — `overlay` (raw, filtered, residual together) or `split`.
 - **Export Filtered + Metrics** — writes `*_filtered.csv` and `*_metrics.json` next to your input file.
 
+Constraints:
+- **Max file size** — 10MB.
+- **Recording duration** — Min: 5 s, Max: 90 s.
+- **Electrode count** — Min: 4 ch, Max: 64 ch.
+> If you have alternative needs, fortunately the package is available for free to test yourself!
 ---
 
 ### 3) Methods (high‑level; for troubleshooting)
