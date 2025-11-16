@@ -13,11 +13,11 @@
 pip install "mindsai-filter-python[offline] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main"
 ```
 
-The **Offline** demo loads a CSV, applies the **Minds AI Filter** to the EEG columns you pick, previews **Raw / Filtered / Residual** for a **selected channel**, and exports:
-- **Filtered CSV** (same shape; selected EEG columns replaced with filtered values)
+The **Offline** demo loads and writes CSV and EDF files, applies the **Minds AI Filter** to the EEG columns you pick, previews **Raw / Filtered / Residual** for a **selected channel**, and exports:
+- **Filtered CSV and EDF** (same shape; selected EEG columns replaced with filtered values)
 - **Metrics JSON** (SNR + reduction metrics for the selected channel)
 
-Requires Default example input and output data with artifacts, from the Neurosity Crown, can be found in the file ```examples/data/eeg.csv```. After installing this package and its dependencies, the script can be called via Python in a CLI.
+Default example input and output data with artifacts, can be found in the file ```examples/data/eeg.edf```. After installing this package and its dependencies, the script can be called via Python in a CLI.
 
 For mathematical notation for console flags, SNR, and other metrics, see: **[Signal Metrics and Mathematics](https://github.com/MindsApplied/Minds_AI_EEG_Filter/wiki/Signal-Metrics-and-Mathematics)**
 
@@ -28,18 +28,18 @@ For real-time demo app, see:
 
 ### 2) UI Inputs (hardcoding not required)
 
-- **File** — choose a `.csv` to process.
+- **File** — choose a `.csv` or `.edf` to process.
 - **Sampling rate (Hz)** — used for windowing/time axes (e.g., `256`).
-- **Column range (1‑based, inclusive)** — EEG columns to filter.  
-  *Example:* `2-17` means columns **2 through 17** (16 total). The UI is **1‑based**; the app maps to **0‑based** internally.
-- **Channel index** — which EEG column (within your chosen range) to preview; **0‑based within that range**.
-- **SNR method** — `power_ratio` | `amplitude_ratio` | `variance_ratio` (affects SNR readout/JSON).
-- **View mode** — `overlay` (raw, filtered, residual together) or `split`.
+- **Filtered data windows** — 1s, 4s, 30s, 60s.
+- **Column range (1‑based, non-contiguous)** — EEG columns to filter.  
+  *Example:* `1-16, 21-23` means channels **1 through 16 and 21 - 23 ** (19 total). The UI is **1‑based**; output data maps to **0‑based**.
+- **Channel index** — which EEG channel (within your chosen range) to preview; **0‑based within that range**.
+- **SNR method** — `power_ratio` | `amplitude_ratio` | `variance_ratio` (only affects SNR estimates, output data not affected).
 - **Export Filtered + Metrics** — writes `*_filtered.csv` and `*_metrics.json` next to your input file.
 
 Constraints:
-- **Max file size** — 10MB.
-- **Recording duration** — Min: 5 s, Max: 90 s.
+- **Max file size to filter** — 30mins.
+- **Max data displayed** — 2mins
 - **Electrode count** — Min: 4 ch, Max: 64 ch.
 > If you have alternative needs, fortunately the package is available for free to test yourself!
 ---
@@ -73,22 +73,31 @@ Constraints:
 
 ```json
 {
-    {
-      "fs_hz": 256,
-      "channels": 8,
-      "duration_sec": 30.0,
-      "lambda": 1e-25,
-      "snr_method": "power_ratio",
-      "snr_db_channel": 4.2,
-      "impact_channel": {
-        "peak_before": 85.3,
-        "peak_after": 62.1,
-        "peak_reduction": 23.2,
-        "mean_shift": -1.1,
-        "median_shift": -0.8,
-        "artifact_variance_reduction_pct": 37.5
-      },
-      "thresholds": { "artifact_suppression_pct": 20, "drift_uv": 5, "smoothing_pct": 5 },
-      "notes": "Residual = raw - filtered."
+  "fs_hz": 256,
+  "channels": 21,
+  "duration_sec": 280.0,
+  "lambda": 1e-33,
+  "snr_method": "power_ratio",
+  "snr_db_channel": 6.0798066630932945,
+  "impact_channel": {
+    "peak_before": 96.95663537221957,
+    "peak_after": 142.4563501664452,
+    "peak_reduction": -45.499714794225625,
+    "mean_shift": -0.0009309320545593492,
+    "median_shift": -0.31332783164815603,
+    "artifact_variance_reduction_pct": -60.73962881868944
+  },
+  "tags_channel": {
+    "artifact_suppression": true,
+    "drift_correction": true,
+    "smoothing_effect": true
+  },
+  "thresholds": {
+    "artifact_suppression_pct": 20.0,
+    "drift_uv": 5.0,
+    "smoothing_pct": 5.0
+  },
+  "filter_window_sec": 30.0,
+  "
 }
 ```
