@@ -32,8 +32,8 @@ For real-time demo app, see:
 - **Sampling rate (Hz)** — used for windowing/time axes (e.g., `256`).
 - **Filtered data windows** — 1s, 4s, 30s, 60s.
 - **Column range (1‑based, non-contiguous)** — EEG columns to filter.  
-  *Example:* `1-16, 21-23` means channels **1 through 16 and 21 - 23 ** (19 total). The UI is **1‑based**; output data maps to **0‑based**.
-- **Channel index** — which EEG channel (within your chosen range) to preview; **0‑based within that range**.
+  *Example:* `1-16, 21-23` means columns 1 through 16 and 21 through 23 (19 channels total). The UI is **1‑based**; output data maps to **0‑based**.
+- **Channel index** — which EEG channel (within your chosen range) to display; **0‑based within that range**.
 - **SNR method** — `power_ratio` | `amplitude_ratio` | `variance_ratio` (only affects SNR estimates, output data not affected).
 - **Export Filtered + Metrics** — writes `*_filtered.csv` and `*_metrics.json` next to your input file.
 
@@ -98,6 +98,6 @@ Constraints:
     "smoothing_pct": 5.0
   },
   "filter_window_sec": 30.0,
-  "
+  "filter_chunks": 10
 }
 ```
