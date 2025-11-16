@@ -68,7 +68,7 @@ Constraints:
 
 ### 4) Outputs
 
-**Filtered CSV** — same shape as input; the selected EEG columns are replaced by MAI filtered values in the uploaded file.  
+**Filtered CSV and EDF** — same shape as input; the selected EEG columns are replaced by MAI filtered values in the uploaded file.  
 **Metrics JSON** — includes SNR (by chosen method) and reduction metrics for the selected channel (via “Export Filtered + Metrics”):
 
 ```json
