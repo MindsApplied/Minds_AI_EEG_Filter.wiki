@@ -13,8 +13,8 @@
 pip install "mindsai-filter-python[offline] @ git+https://github.com/MindsApplied/Minds_AI_EEG_Filter@main"
 ```
 
-The **Offline** demo loads and writes CSV and EDF files, applies the **Minds AI Filter** to the EEG columns you pick, previews **Raw / Filtered / Residual** for a **selected channel**, and exports:
-- **Filtered CSV and EDF** (same shape; selected EEG columns replaced with filtered values)
+The **Offline** demo loads CSV, TSV, TXT, EDF, and BDF files, applies the **Minds AI Filter** to the EEG columns you pick, previews **Raw / Filtered / Residual** for a **selected channel**, and exports:
+- **Filtered CSV, EDF, and BDF** (same shape; selected EEG columns replaced with filtered values)
 - **Metrics JSON** (SNR + reduction metrics for the selected channel)
 
 Default example input and output data with artifacts, can be found in the file ```examples/data/eeg.edf```. After installing this package and its dependencies, the script can be called via Python in a CLI.
@@ -68,7 +68,7 @@ Constraints:
 
 ### 4) Outputs
 
-**Filtered CSV and EDF** — same shape as input; the selected EEG columns are replaced by MAI filtered values in the uploaded file.  
+**Filtered CSV, EDF, BDF** — same shape as input; the selected EEG columns are replaced by MAI filtered values in the uploaded file.  
 **Metrics JSON** — includes SNR (by chosen method) and reduction metrics for the selected channel (via “Export Filtered + Metrics”):
 
 ```json
